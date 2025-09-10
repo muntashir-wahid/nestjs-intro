@@ -11,12 +11,12 @@ import {
 } from '@nestjs/common';
 import { CreateUserDto } from './dtos/create-user.dto';
 import { PatchUserDto } from './dtos/patch-user.dto';
-import { UserService } from './providers/users.service';
+import { UsersService } from './providers/users.service';
 
 @Controller('users')
 export class UsersController {
   constructor(
-    private readonly userService: UserService, // Injecting dependency
+    private readonly usersService: UsersService, // Injecting dependency
   ) {}
 
   @Get()
@@ -24,12 +24,12 @@ export class UsersController {
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
   ) {
-    return this.userService.findAll(page, limit);
+    return this.usersService.findAll(page, limit);
   }
 
   @Get('/:id')
   public getUser(@Param('id', ParseIntPipe) id: number) {
-    return this.userService.findOne(id);
+    return this.usersService.findOne(id);
   }
 
   @Post()
