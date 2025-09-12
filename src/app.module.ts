@@ -5,15 +5,14 @@ import { UsersModule } from './users/users.module';
 import { PostsModule } from './posts/posts.module';
 import { AuthModule } from './auth/auth.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { User } from './users/user.entity';
 import { TagsModule } from './tags/tags.module';
-import { Post } from './posts/post.entity';
 
 @Module({
   imports: [
     UsersModule,
     PostsModule,
     AuthModule,
+    TagsModule,
     TypeOrmModule.forRootAsync({
       imports: [],
       inject: [],
@@ -23,12 +22,12 @@ import { Post } from './posts/post.entity';
         port: 5432,
         username: 'postgres',
         password: 'muntashir',
-        entities: [User, Post],
+        // entities: [User, Post, Tag],
+        autoLoadEntities: true,
         synchronize: true,
         database: 'nestjs-blog',
       }),
     }),
-    TagsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
