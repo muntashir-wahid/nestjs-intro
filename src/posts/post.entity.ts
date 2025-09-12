@@ -1,4 +1,11 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { MetaOption } from 'src/meta-options/meta-option.entity';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  OneToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 
 @Entity()
 export class Post {
@@ -17,4 +24,8 @@ export class Post {
     nullable: true,
   })
   description?: string;
+
+  @OneToOne(() => MetaOption)
+  @JoinColumn()
+  metaOption?: MetaOption;
 }
