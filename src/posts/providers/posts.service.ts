@@ -1,12 +1,26 @@
 import { Injectable } from '@nestjs/common';
 import { CreatePostDto } from '../dtos/create-post.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Post } from '../post.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class PostsService {
-  constructor() {}
+  constructor(
+    @InjectRepository(Post)
+    private post: Repository<Post>,
+  ) {}
 
-  public createPost(createPostDto: CreatePostDto) {
-    console.log(createPostDto);
-    return 'Working on crete post';
+  public async createPost(createPostDto: CreatePostDto) {
+    let newPost = this.post.create(createPostDto);
+    newPost = await this.post.save(newPost);
+
+    return newPost;
+  }
+
+  public async getPosts() {
+    const posts = await this.post.find();
+
+    return posts;
   }
 }

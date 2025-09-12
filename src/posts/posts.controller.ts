@@ -13,6 +13,6 @@ export class PostsController {
 
   @Get()
   public getPosts() {
-    return {};
+    return this.postsService.getPosts();
   }
 }
