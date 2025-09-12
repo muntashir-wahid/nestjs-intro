@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -27,20 +28,20 @@ export class UsersController {
     return this.usersService.findAll(page, limit);
   }
 
-  @Get('/:id')
-  public getUser(@Param('id', ParseIntPipe) id: number) {
-    return this.usersService.findOne(id);
+  @Get('/:uuid')
+  public getUser(@Param('uuid', ParseUUIDPipe) uuid: string) {
+    return this.usersService.findById(uuid);
   }
 
   @Post()
-  public createUser(@Body() creteUserDto: CreateUserDto) {
+  public postUser(@Body() creteUserDto: CreateUserDto) {
     console.log(creteUserDto instanceof CreateUserDto);
-    return 'You sent a post request to the users endpoint';
+    return this.usersService.createUser(creteUserDto);
   }
 
   @Patch('/:id')
   public patchUser(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() patchUserDto: PatchUserDto,
   ) {
     console.log(id, patchUserDto);

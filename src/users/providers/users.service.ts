@@ -1,18 +1,25 @@
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
-import { AuthService } from 'src/auth/providers/auth.service';
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { User } from 'src/user.entity';
+import { Repository } from 'typeorm';
+import { CreateUserDto } from '../dtos/create-user.dto';
 
 @Injectable()
 export class UsersService {
   constructor(
-    @Inject(forwardRef(() => AuthService))
-    private readonly authService: AuthService,
+    @InjectRepository(User)
+    private usersRepository: Repository<User>,
   ) {}
+
+  public async createUser(createUserDto: CreateUserDto) {
+    let newUser = this.usersRepository.create(createUserDto);
+    newUser = await this.usersRepository.save(newUser);
+
+    return newUser;
+  }
 
   public findAll(page: number, limit: number) {
     console.log(page, limit);
-
-    console.log('Is authenticated', this.authService.isAuthenticated());
-
     return [
       {
         id: 10,
@@ -64,31 +71,11 @@ export class UsersService {
     ];
   }
 
-  public findOne(id: number) {
-    console.log(id);
+  public async findById(uuid: string) {
+    const user = await this.usersRepository.findOneBy({
+      uid: uuid,
+    });
 
-    return {
-      id: 9,
-      name: 'Glenna Reichert',
-      username: 'Delphine',
-      email: 'Chaim_McDermott@dana.io',
-      address: {
-        street: 'Dayna Park',
-        suite: 'Suite 449',
-        city: 'Bartholomebury',
-        zipcode: '76495-3109',
-        geo: {
-          lat: '24.6463',
-          lng: '-168.8889',
-        },
-      },
-      phone: '(775)976-6794 x41206',
-      website: 'conrad.com',
-      company: {
-        name: 'Yost and Sons',
-        catchPhrase: 'Switchable contextually-based project',
-        bs: 'aggregate real-time technologies',
-      },
-    };
+    return user;
   }
 }
