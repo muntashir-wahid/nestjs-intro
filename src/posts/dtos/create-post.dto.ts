@@ -3,6 +3,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   MaxLength,
   MinLength,
   ValidateNested,
@@ -25,4 +26,8 @@ export class CreatePostDto {
   @ValidateNested()
   @Type(() => CreateMetaOptionsDto)
   metaOption?: CreateMetaOptionsDto | null;
+
+  @IsNotEmpty()
+  @IsUUID()
+  authorUid: string;
 }

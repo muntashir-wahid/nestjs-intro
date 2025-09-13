@@ -1,5 +1,12 @@
 import { MetaOption } from 'src/meta-options/meta-option.entity';
-import { Column, Entity, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { User } from 'src/users/user.entity';
+import {
+  Column,
+  Entity,
+  ManyToOne,
+  OneToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 
 @Entity()
 export class Post {
@@ -25,4 +32,7 @@ export class Post {
     // eager: true,
   })
   metaOption?: MetaOption | null;
+
+  @ManyToOne(() => User, (user) => user.posts, {})
+  author: User;
 }

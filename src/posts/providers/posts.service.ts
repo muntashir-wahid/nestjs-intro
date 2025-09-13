@@ -3,16 +3,24 @@ import { CreatePostDto } from '../dtos/create-post.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Post } from '../post.entity';
 import { Repository } from 'typeorm';
+import { UsersService } from 'src/users/providers/users.service';
+import { User } from 'src/users/user.entity';
 
 @Injectable()
 export class PostsService {
   constructor(
     @InjectRepository(Post)
     private post: Repository<Post>,
+
+    private readonly usersService: UsersService,
   ) {}
 
   public async createPost(createPostDto: CreatePostDto) {
-    let newPost = this.post.create(createPostDto);
+    const author = (await this.usersService.findById(
+      createPostDto.authorUid,
+    )) as User;
+
+    let newPost = this.post.create({ ...createPostDto, author: author });
     newPost = await this.post.save(newPost);
 
     return newPost;
@@ -22,6 +30,7 @@ export class PostsService {
     const posts = await this.post.find({
       relations: {
         metaOption: true,
+        author: true,
       },
     });
 
@@ -32,8 +41,6 @@ export class PostsService {
     const deletedPost = await this.post.delete({
       uid,
     });
-
-    console.log(deletedPost);
 
     return deletedPost;
   }
