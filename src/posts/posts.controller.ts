@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+} from '@nestjs/common';
 import { PostsService } from './providers/posts.service';
 import { CreatePostDto } from './dtos/create-post.dto';
 
@@ -14,5 +22,9 @@ export class PostsController {
   @Get()
   public getPosts() {
     return this.postsService.getPosts();
+  }
+  @Delete('/:uid')
+  public deletePost(@Param('uid', new ParseUUIDPipe()) uid: string) {
+    return this.postsService.deletePost(uid);
   }
 }

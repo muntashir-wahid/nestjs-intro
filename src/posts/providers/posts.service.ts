@@ -19,8 +19,22 @@ export class PostsService {
   }
 
   public async getPosts() {
-    const posts = await this.post.find();
+    const posts = await this.post.find({
+      relations: {
+        metaOption: true,
+      },
+    });
 
     return posts;
+  }
+
+  public async deletePost(uid: string) {
+    const deletedPost = await this.post.delete({
+      uid,
+    });
+
+    console.log(deletedPost);
+
+    return deletedPost;
   }
 }

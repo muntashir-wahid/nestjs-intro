@@ -1,10 +1,13 @@
+import { Type } from 'class-transformer';
 import {
   IsNotEmpty,
   IsOptional,
   IsString,
   MaxLength,
   MinLength,
+  ValidateNested,
 } from 'class-validator';
+import { CreateMetaOptionsDto } from 'src/meta-options/dtos/create-meta-options.dto';
 
 export class CreatePostDto {
   @IsString()
@@ -17,4 +20,9 @@ export class CreatePostDto {
   @MinLength(3)
   @IsOptional()
   description: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CreateMetaOptionsDto)
+  metaOption?: CreateMetaOptionsDto | null;
 }
