@@ -1,6 +1,6 @@
 import {
-  IsEmpty,
   IsNotEmpty,
+  IsOptional,
   IsString,
   MaxLength,
   MinLength,
@@ -16,6 +16,6 @@ export class CreateTagDto {
   @IsString()
   @MinLength(3)
   @MaxLength(521)
-  @IsEmpty()
+  @IsOptional()
   description?: string;
 }

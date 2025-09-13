@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  IsArray,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -30,4 +31,9 @@ export class CreatePostDto {
   @IsNotEmpty()
   @IsUUID()
   authorUid: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tagsUid: string[];
 }

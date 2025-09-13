@@ -5,6 +5,7 @@ import { Post } from '../post.entity';
 import { Repository } from 'typeorm';
 import { UsersService } from 'src/users/providers/users.service';
 import { User } from 'src/users/user.entity';
+import { TagsService } from 'src/tags/providers/tags.service';
 
 @Injectable()
 export class PostsService {
@@ -13,6 +14,7 @@ export class PostsService {
     private post: Repository<Post>,
 
     private readonly usersService: UsersService,
+    private readonly tagsService: TagsService,
   ) {}
 
   public async createPost(createPostDto: CreatePostDto) {
@@ -20,7 +22,16 @@ export class PostsService {
       createPostDto.authorUid,
     )) as User;
 
-    let newPost = this.post.create({ ...createPostDto, author: author });
+    const tags = await this.tagsService.findMultipleByUid(
+      createPostDto.tagsUid,
+    );
+
+    console.log(tags);
+    let newPost = this.post.create({
+      ...createPostDto,
+      author: author,
+      tags: tags,
+    });
     newPost = await this.post.save(newPost);
 
     return newPost;
@@ -31,6 +42,7 @@ export class PostsService {
       relations: {
         metaOption: true,
         author: true,
+        tags: true,
       },
     });
 

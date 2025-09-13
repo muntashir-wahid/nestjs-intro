@@ -20,6 +20,11 @@ export class Tag {
   })
   name: string;
 
+  @Column({
+    type: 'varchar',
+    length: '521',
+    nullable: true,
+  })
   description?: string;
 
   @CreateDateColumn()
