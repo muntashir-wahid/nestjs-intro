@@ -25,14 +25,11 @@ export class TagsService {
   }
 
   public async findMultipleByUid(uids: string[]) {
-    console.log(uids);
     const tags = await this.tag.find({
       where: {
         uid: In(uids),
       },
     });
-
-    console.log(tags);
 
     return tags;
   }

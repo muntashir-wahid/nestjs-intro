@@ -6,6 +6,7 @@ import { Repository } from 'typeorm';
 import { UsersService } from 'src/users/providers/users.service';
 import { User } from 'src/users/user.entity';
 import { TagsService } from 'src/tags/providers/tags.service';
+import { PatchPostDto } from '../dtos/patch-post.dto';
 
 @Injectable()
 export class PostsService {
@@ -47,6 +48,44 @@ export class PostsService {
     });
 
     return posts;
+  }
+
+  public async updatePostById(uid: string, patchPostDto: PatchPostDto) {
+    const tags = await this.tagsService.findMultipleByUid(
+      patchPostDto.tagsUid || [],
+    );
+
+    const existingPost = await this.post.findOne({
+      where: { uid },
+      relations: { author: true, tags: true, metaOption: true },
+    });
+
+    if (!existingPost) throw new Error(`Post with uid ${uid} not found`);
+
+    // Update scalar fields
+    existingPost.title = patchPostDto.title ?? existingPost.title;
+    existingPost.description =
+      patchPostDto.description ?? existingPost.description;
+
+    // Update relations
+    // if (patchPostDto.metaOption) {
+    //   // @ts-ignore
+    //   existingPost.metaOption = patchPostDto.metaOption;
+    // }
+    if (patchPostDto.authorUid) {
+      const newAuthor = await this.usersService.findById(
+        patchPostDto.authorUid,
+      );
+      // @ts-ignore
+      existingPost.author = newAuthor;
+    }
+    if (tags.length) {
+      existingPost.tags = tags;
+    }
+
+    // Save the updated entity (this persists relations too)
+    const updatedPost = await this.post.save(existingPost);
+    return updatedPost;
   }
 
   public async deletePost(uid: string) {
