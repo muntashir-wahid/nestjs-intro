@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/users/user.entity';
 import { Repository } from 'typeorm';
@@ -12,6 +16,14 @@ export class UsersService {
   ) {}
 
   public async createUser(createUserDto: CreateUserDto) {
+    const existingUser = await this.usersRepository.findOneBy({
+      email: createUserDto.email,
+    });
+
+    if (existingUser) {
+      throw new BadRequestException('User Already Exist');
+    }
+
     let newUser = this.usersRepository.create(createUserDto);
     newUser = await this.usersRepository.save(newUser);
 
@@ -29,6 +41,12 @@ export class UsersService {
     const user = await this.usersRepository.findOneBy({
       uid: uuid,
     });
+
+    if (!user) {
+      throw new NotFoundException(`Can't find a user with id: ${uuid}.`);
+    }
+
+    console.log(user);
 
     return user;
   }
